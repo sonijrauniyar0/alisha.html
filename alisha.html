@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Surprise for Alisha 🎉</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#60a5fa;
+      --glass: rgba(255,255,255,0.06);
+    }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, Arial, sans-serif;background:linear-gradient(180deg,var(--bg), #07101a);color:#e6eef8}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{
+      width:920px; max-width:96%; background:linear-gradient(180deg,var(--card), #08121c);
+      border-radius:18px; box-shadow:0 10px 30px rgba(2,6,23,0.6); padding:28px; position:relative; overflow:hidden;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    header{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+    .logo{
+      width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#7dd3fc);display:flex;align-items:center;justify-content:center;font-weight:700;color:#04263a;font-size:20px;
+      box-shadow:0 4px 14px rgba(96,165,250,0.15);
+    }
+    h1{margin:0;font-size:26px;letter-spacing:-0.4px}
+    p.lead{margin:6px 0 0;color:#bcd7fb}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:center}
+    .left{padding:12px}
+    .big-msg{font-size:42px;line-height:1.02;margin:6px 0 14px}
+    .sub{color:#b8d2fb;margin-bottom:16px}
+    .controls{display:flex;gap:10px;flex-wrap:wrap}
+    button{background:linear-gradient(90deg,var(--accent),#7dd3fc);border:0;padding:12px 16px;border-radius:10px;font-weight:600;cursor:pointer;color:#04263a;box-shadow:0 6px 18px rgba(96,165,250,0.12)}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#dcefff}
+    .right{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;padding:8px}
+    .card-panel{background:var(--glass);width:100%;border-radius:12px;padding:12px;text-align:center;backdrop-filter: blur(6px);border:1px solid rgba(255,255,255,0.03)}
+    input[name="name"]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    small{display:block;color:#9fbff5;margin-top:6px}
+    /* prank reveal animation */
+    .reveal{
+      position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.75);backdrop-filter: blur(4px);transform:scale(0.9);opacity:0;transition:all 420ms cubic-bezier(.2,.9,.25,1);pointer-events:none;
+      color:white;flex-direction:column;padding:20px;
+    }
+    .reveal.show{opacity:1;transform:scale(1);pointer-events:auto}
+    .reveal h2{font-size:40px;margin:0}
+    .reveal p{margin:8px 0 12px;color:#d9ecff}
+    .small-note{font-size:13px;color:#b9d6ff}
+    /* subtle floating hearts/confetti placeholders style */
+    canvas{position:absolute;left:0;top:0;pointer-events:none}
+    footer{margin-top:16px;color:#9fbff5;font-size:13px}
+    @media (max-width:760px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main" aria-label="fun prank card">
+      <canvas id="confetti"></canvas>
+
+      <header>
+        <div class="logo">PRK</div>
+        <div>
+          <h1>Fun Surprise</h1>
+          <p class="lead">A playful, harmless prank you can customize.</p>
+        </div>
+      </header>
+
+      <div class="grid">
+        <div class="left">
+          <div class="big-msg" id="headline">Hey <span id="targetName">Alisha</span> — guess what?</div>
+          <div class="sub">Click the button below to reveal a silly surprise. You can change the name and messages on the right.</div>
+
+          <div class="controls">
+            <button id="revealBtn">Reveal surprise 🎉</button>
+            <button class="ghost" id="resetBtn">Reset</button>
+            <button class="ghost" id="soundBtn">🔊 Toggle sound</button>
+          </div>
+
+          <footer>
+            <small>Made for laughs — be kind. This page never collects data or redirects anyone.</small>
+          </footer>
+        </div>
+
+        <div class="right">
+          <div class="card-panel">
+            <label>Target name:</label>
+            <input id="nameInput" name="name" value="Alisha" />
+            <small>Change the name above if you want.</small>
+          </div>
+
+          <div class="card-panel">
+            <label>Custom reveal text:</label>
+            <input id="revealText" value="You just won a lifetime supply of hugs! (Okay, not really — but here's a virtual hug 🤗)" />
+            <small>Edit to personalize the joke.</small>
+          </div>
+
+          <div class="card-panel">
+            <label>Short note after reveal:</label>
+            <input id="afterNote" value="April Fools! — or just a friendly prank 😊" />
+            <small>Keep it kind — no insults.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal" id="revealPanel" role="dialog" aria-hidden="true">
+        <h2 id="revealHeader">Surprise!</h2>
+        <p id="revealBody">Here's something fun</p>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button id="closeReveal">That was funny</button>
+          <button class="ghost" id="closeRevealSoft">Okay, stop</button>
+        </div>
+        <div style="height:8px"></div>
+        <div class="small-note" id="afterNoteText"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple confetti implementation (no external libs)
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+    window.addEventListener('resize', ()=>{ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+    function rand(min, max){ return Math.random()*(max-min)+min; }
+
+    const pieces = [];
+    for(let i=0;i<160;i++){
+      pieces.push({
+        x: rand(0, W), y: rand(-H, 0),
+        vx: rand(-1.2,1.2), vy: rand(1,4),
+        size: rand(6,12), rot: rand(0,Math.PI*2),
+        vr: rand(-0.08,0.08), color: `hsl(${Math.floor(rand(0,360))} 80% 70%)`
+      });
+    }
+
+    function updateConfetti(){
+      ctx.clearRect(0,0,W,H);
+      for(const p of pieces){
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        if(p.y > H + 20){ p.y = rand(-H,-10); p.x = rand(0,W); }
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+        ctx.restore();
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+    updateConfetti();
+
+    // DOM elements
+    const nameInput = document.getElementById('nameInput');
+    const revealText = document.getElementById('revealText');
+    const afterNote = document.getElementById('afterNote');
+    const targetName = document.getElementById('targetName');
+    const headline = document.getElementById('headline');
+
+    nameInput.addEventListener('input', ()=>{
+      const val = nameInput.value.trim() || 'Friend';
+      targetName.textContent = val;
+      headline.innerHTML = `Hey <span id="targetName">${val}</span> — guess what?`;
+    });
+
+    // sound (gentle pop)
+    let soundOn = true;
+    const audioCtx = typeof AudioContext !== 'undefined' ? new AudioContext() : null;
+    function playPop(){
+      if(!soundOn || !audioCtx) return;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.type = 'sine';
+      o.frequency.value = 880;
+      g.gain.value = 0.0001;
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.02);
+      o.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.12);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.7);
+      o.stop(audioCtx.currentTime + 0.75);
+    }
+
+    document.getElementById('soundBtn').addEventListener('click', ()=>{
+      soundOn = !soundOn;
+      document.getElementById('soundBtn').textContent = soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+    });
+
+    // reveal logic
+    const revealBtn = document.getElementById('revealBtn');
+    const revealPanel = document.getElementById('revealPanel');
+    const revealHeader = document.getElementById('revealHeader');
+    const revealBody = document.getElementById('revealBody');
+    const afterNoteText = document.getElementById('afterNoteText');
+
+    function openReveal(){
+      const name = nameInput.value.trim() || 'Friend';
+      const msg = revealText.value || 'Something fun!';
+      revealHeader.textContent = `For ${name} — Surprise!`;
+      revealBody.textContent = msg;
+      afterNoteText.textContent = afterNote.value || '';
+      revealPanel.classList.add('show');
+      revealPanel.setAttribute('aria-hidden','false');
+      playPop();
+      // small extra confetti burst (speed up)
+      for(const p of pieces){
+        p.vy = rand(2,6);
+        p.vx = rand(-3,3);
+        p.size = rand(6,14);
+      }
+    }
+
+    function closeReveal(){
+      revealPanel.classList.remove('show');
+      revealPanel.setAttribute('aria-hidden','true');
+      // calm confetti down
+      for(const p of pieces){
+        p.vy = rand(0.6,3.2);
+        p.vx = rand(-1.2,1.2);
+        p.size = rand(6,12);
+      }
+    }
+
+    revealBtn.addEventListener('click', ()=>{ openReveal(); });
+    document.getElementById('closeReveal').addEventListener('click', ()=>{ closeReveal(); });
+    document.getElementById('closeRevealSoft').addEventListener('click', ()=>{ closeReveal(); });
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      nameInput.value = 'Alisha'; revealText.value = "You just won a lifetime supply of hugs! (Okay, not really — but here's a virtual hug 🤗)"; afterNote.value = "April Fools! — or just a friendly prank 😊";
+      nameInput.dispatchEvent(new Event('input'));
+      closeReveal();
+    });
+
+    // accessibility: press Enter on inputs to update headline/reveal
+    [nameInput, revealText, afterNote].forEach(el=>{
+      el.addEventListener('keydown', e=>{
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          openReveal();
+        }
+      });
+    });
+
+    // gentle hint: prevent using real private info
+    console.log('Prank page loaded. Be nice!');
+  </script>
+</body>
+</html>
